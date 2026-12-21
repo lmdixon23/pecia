@@ -1,45 +1,34 @@
 # Troubleshooting
 
-Start with a disposable repository. Keep a separate copy of any file you cannot afford to lose. The commands below are suggestions for an evaluator, not checks performed while preparing this preview.
+Start with an independent copy of work that matters. Stop other writers while investigating. The demo operates only in its own temporary folders.
 
-## A snapshot reports exclusions or incomplete capture
+## The demo stops
 
-Read the listed paths and reasons. Check `artifacts.include_globs`, the size limits, pruned folders, read permissions and secret filename patterns. A tracked `.env.example` can match the default exclusions even if it contains no secret. Do not remove exclusions before inspecting the file's contents.
+Run `python3 --version` and `git --version`. From the folder containing `pecia.py`, use `python3 examples/interrupted_evaluation.py`. On Windows use `python`. You need permission to create, write, and remove a temporary repository. Choose a short local temporary path if Git reports `$GIT_DIR too big`. If the command times out or you see a permissions error, the output may describe only part of the run. For a successful run, look for the final `PASS` line and exit status 0. If you used `--json`, the script prints data in place of the text summary. Check for exit status 0 and [compare the fields](../ACCEPTANCE.md#read-the-evidence).
 
-If the policy is malformed, inspect and correct the policy before taking another snapshot. A successful later capture does not prove earlier missing versions were stored. Recovery itself can restore an older malformed policy, so review `.pecia/policy.json` after recovery too.
+The demo includes a deliberately incomplete capture. The script checks the individual command exits and returns success only when recovery both reports the gap and leaves the older result out of the working tree. An unexpected failure of the outer script deserves investigation.
 
-## Recovery reports incomplete
+## The result is missing or looks stale
 
-This may indicate lost or never-captured work, a deliberate deletion, a historical draft or an intentionally replaced version. It is not safe to assume which. Start with `recover plan latest`, then examine the named snapshots and diffs. Prefer an explicit snapshot and path when choosing a version.
+1. Save existing results elsewhere. Record the path and expected hash from the original run if available.
+2. Inspect `status` and `recover plan latest --json`. Look for `never_stored`, `unrecoverable`, `excluded_tracked`, `capture_failures`, and `later_recovery`. A different problem can already make a report incomplete.
+3. Check `artifacts.include_globs`, exclusions, size limits, directory pruning, and permissions. The `artifacts` section must be an object. Inspect the policy again after recovery because the recovered files may include an invalid older policy.
+4. If the latest version was never captured, rebuild the output from verified source and inputs. A valid older file can carry the wrong result. Changing the policy later cannot recover missing bytes.
 
-`recover ack` ends covered reports; it does not restore files. Decide deliberately after inspection. If recovery says complete, still consider the [unresolved capture and history gaps](limitations.md): that word alone is not a completeness guarantee.
+If the console says a failure could not be recorded, save that output separately. The message may also promise future reporting. Check independently for the record before assuming it exists. Avoid `recover ack` until you have inspected and preserved every affected version.
 
-## Recovery refuses to overwrite a file
+## Recovery keeps a different file or refuses to restore it
 
-Preserve the current file. Use `recover inspect SNAPSHOT_ID` to examine the captured version in a separate worktree and reconcile the copies manually. Do not delete current work merely to make recovery proceed. Stop concurrent writers; a narrow replacement race remains.
+Keep the newer file. Use `recover inspect SNAPSHOT_ID` to examine captured content in a separate worktree. Inspect the diff and reconcile manually. This can run Git filters. If the filesystem lacks hard links, missing-file recovery can refuse. A change only to an executable bit may need manual repair.
 
-If missing-file restoration fails on a filesystem without hard links, inspect and copy deliberately. If only an executable permission bit differs, set it yourself after reviewing the file.
+A retained inspection may hold changes. Review and preserve them before any discard. Avoid mounts inside inspection or scratch directories because cleanup can traverse them. See [filesystem and trust boundaries](limitations.md#trust-and-filesystem-boundaries).
 
-## Inspection fails or cannot be closed
+## Hooks disappeared, or a writer was admitted unexpectedly
 
-On Windows, `$GIT_DIR too big` can indicate an overly long worktree path. Use a shorter evaluation path for a new trial rather than deleting anything to suppress the error. Git filters can also make inspection contents appear changed.
+Check the actual launch directory, project trust, hook approval, interpreter, and guard observations. A session started in a subfolder may lack coverage. Keep other writers stopped until you understand the state. `doctor` can start installed agent programs for version checks and can print local configuration. Use it only in an appropriate environment.
 
-If `recover close` retains an inspection, inspect its files and save anything useful before considering `--discard`. Never mount another filesystem inside an inspection or scratch directory; cleanup has an unresolved traversal risk there.
-
-## An agent appears to ignore the lease
-
-Stop the evaluation and inspect the hook configuration, project trust, hook approval, interpreter path and actual hook observations. A running snapshot hook does not prove that the guards ran. Direct launches, worktrees and subfolders can have different discovery behavior; outside-root coverage remains unresolved.
-
-`doctor` may help, but it invokes installed agent programs for version checks and may display local paths. Read and sanitize its output. A clean diagnostic is not proof that the next agent session will be guarded. Do not bypass the agent's approval controls to silence a warning.
-
-## Hooks disappeared or a repository moved
-
-Ignored settings can disappear after `git clean -fdx` or move into a stash after `git stash --all`. A subsequent launch can reinstall recorded root hook files unless a stash holds them. Do not assume arbitrary custom settings were recovered. Stash restoration can still conflict with runtime files; inspect before retrying.
-
-A move, interpreter change or upgrade can require explicit hook updates and renewed agent approval. Finish existing sessions first, preserve settings and read the changes before using `init --apply --install-hooks --update-hooks`.
+A clean or stash operation can remove ignored hook files. Preserve customized settings and inspect stashes first. A launch may rewrite recorded root hooks before a later lease refusal, or when a stash query has failed. An automatic rewrite cannot reconstruct all custom settings. A stash may conflict with regenerated runtime files. Review everything before restoring a stash or updating hooks.
 
 ## A test fails
 
-Record the exact test, program identity, environment versions and output. Do not change a test merely to obtain a pass. This public documentation is intentionally different from the original development ledger; [validation status](../ACCEPTANCE.md#documentation-compatibility) identifies the two unchanged documentation checks that are incompatible with it.
-
-For other failures, provide the smallest sanitized reproduction. Do not attach personal configuration, credential files, raw agent logs or a whole `.git` directory.
+Check which distribution you have. The November 3 preview omitted two tables needed by historical tests. This edition contains a [public register](../ACCEPTANCE.md#deferred-register) and [focused checks](../ACCEPTANCE.md#reproduce-the-public-checks). A failure still matters. Record the command, test method, Python and Git versions, and a minimal sanitized reproduction. Never upload credentials, personal paths, runtime state, or an entire Git directory.

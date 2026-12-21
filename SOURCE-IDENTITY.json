@@ -1,47 +1,28 @@
 {
-  "format": 1,
-  "preview": "pecia-preview-20261103-90b9c59",
-  "date": "2026-11-03",
-  "status": "experimental source preview; release criteria not cleared",
+  "format": 2,
+  "edition": "pecia-portfolio",
+  "status": "experimental portfolio demonstration",
   "program_version": "0.1.2rc15",
-  "development_commit": "90b9c59fcf85e335a866ffbf5bf55d1ca049c540",
-  "development_tree": "bcf17235afc8aaa17893211a4753000566102734",
-  "identity_scope": "Program, developer-tool code and all tests are unchanged; public documentation differs from the development tree. The commit is not asserted to exist on a public remote.",
-  "pecia_py_sha256": "e8fa89168e86dcb4a12e29c5959fe34d6814cebe3ede212b6a045c4e84155b41",
-  "unchanged_python_files": 30,
-  "unchanged_test_files": 27,
-  "unchanged_other_files": [
-    ".gitignore",
-    "LICENSE"
-  ],
-  "replaced_documents": [
+  "program_sha256": "e8fa89168e86dcb4a12e29c5959fe34d6814cebe3ede212b6a045c4e84155b41",
+  "public_predecessor_commit": "742e64120df0167c3c89067467d5fdbb134a599d",
+  "public_predecessor_zip_sha256": "7f6e280342e23d97bb7fdfa20865c24b56ef1e09d9654bdd9c162bc3a2f432f3",
+  "predecessor_code": "All 30 Python files from the public preview are byte-identical, including its 27 test files.",
+  "changes": [
     "ACCEPTANCE.md",
     "CHANGELOG.md",
-    "CITATION.cff",
     "README.md",
-    "docs/findings/2026-10-codex-windows-hook-exit-codes.md",
-    "tools/codex_e2e/README.md"
-  ],
-  "added_documents": [
+    "docs/case-study.md",
+    "docs/demo-result.json",
     "docs/guide.md",
     "docs/limitations.md",
     "docs/quickstart.md",
-    "docs/troubleshooting.md"
+    "docs/troubleshooting.md",
+    "examples/interrupted_evaluation.py",
+    "tests/test_public_contract.py"
   ],
   "packaging_metadata": [
-    "SOURCE-IDENTITY.json",
-    "SHA256SUMS"
+    "SHA256SUMS",
+    "SOURCE-IDENTITY.json"
   ],
-  "runtime_validation_during_packaging": "NOT_RUN",
-  "recorded_development_suite": {
-    "total": 1183,
-    "passed": 1167,
-    "skipped": 16,
-    "failures": 0,
-    "errors": 0,
-    "applies_to": "original development tree with original documentation"
-  },
-  "public_documentation_compatibility": "Two unchanged historical ledger tests require the original internal document structure; see ACCEPTANCE.md. No full-suite pass is claimed for this archive.",
-  "zip_timestamps": "Normalized to 2026-11-03 00:00:00, not source modification times",
-  "license": "MIT; see LICENSE"
+  "evidence": "The recorded demonstration uses the same program and example. See ACCEPTANCE.md for scope. SHA256SUMS covers the files in this edition."
 }

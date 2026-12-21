@@ -1,0 +1,38 @@
+{
+  "incomplete_capture": {
+    "apply_exit": 1,
+    "available_older": "ff1cb020dcadd76a669784b804b23f1a15cbc6089440e0ed90061032337aedd2",
+    "file_exists": false,
+    "never_captured": "4eb6c0559296a064204144f6d177487c0619a000724d16e7efe00ff3ed9daec3",
+    "plan_exit": 1,
+    "result": "incomplete",
+    "snapshot_exit": 1,
+    "withheld": "results/metrics.json"
+  },
+  "program": "e8fa89168e86dcb4a12e29c5959fe34d6814cebe3ede212b6a045c4e84155b41",
+  "recovery": {
+    "baseline": "ff1cb020dcadd76a669784b804b23f1a15cbc6089440e0ed90061032337aedd2",
+    "captured": "4eb6c0559296a064204144f6d177487c0619a000724d16e7efe00ff3ed9daec3",
+    "holdout": "0c4ddd0913941c14d61c340bab82da8d5b032439e2608524938b7f89b7453c6a",
+    "missing": [
+      ".pecia/STATE.md",
+      "results/metrics.json",
+      "score.py"
+    ],
+    "newer_note": "d3aafb9bc04c65ba44d51cecb620b0f78f69ecf1a939d52b38b33942496b0050",
+    "newer_preserved": [
+      "notes.md"
+    ],
+    "open_task": "OBL-2",
+    "restored": "4eb6c0559296a064204144f6d177487c0619a000724d16e7efe00ff3ed9daec3",
+    "result": "complete",
+    "selective_restore": [
+      "results/metrics.json",
+      "score.py"
+    ],
+    "source": "26db28dd03b79e285a5e98679afad2721abe06f20f169ae81682f7333d55d818",
+    "state_restored": [
+      ".pecia/STATE.md"
+    ]
+  }
+}

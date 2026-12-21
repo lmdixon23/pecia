@@ -1,15 +1,24 @@
 # Known limitations
 
-This page describes limits relevant to evaluating the preview. Some are observed behavior; those identified only by source reading are labelled unconfirmed. It is not a guarantee that every defect is known. The current repair set still needs independent review and Windows validation.
+Use Pecia in disposable repositories with independent backups. The [demo](quickstart.md) checks two specific outcomes. Some of the issues below have been observed directly. Others are risks identified by reading the source. Full platform testing and release qualification remain open.
 
 ## Important unresolved cases
 
-- When a required HEAD reflog seed cannot be written, discarded work may be left unreported and recovery may appear complete. Runtime evidence does not settle all permission, reftable and no-hard-link cases.
-- Hook-only capture can miss a content rewrite that preserves size and relevant timestamps. A launch or watch loop supplies periodic rechecks, but that is not continuous capture.
+The following risks emerged from source inspection. The demo exercises a manual snapshot and a malformed policy. It does not exercise the sequences below.
+
+- A failed capture can miss a tracked path that Git reports separately as unreadable or that ordinary status omits. An older version may then appear eligible for recovery. Compare against an independent file list.
+- `recover ack` can remove a failure record. If there is no newer saved version, recovery may later select an older one and report success. A new failure arriving during acknowledgment might also be cleared. Stop writers, preserve copies, and inspect each version first.
+- A watcher can replace a valid designation during a malformed edit or read a changing policy twice. Stop writers before changing policy and verify a fresh capture.
+- A failed write of a capture record can leave no durable reminder despite a message promising later reporting. Save warnings separately. A watcher can repeat warnings for a single record.
+
+Other limits also affect evaluation.
+
+- When a required HEAD reflog seed cannot be written, discarded work may be left unreported and recovery may appear complete. It remains unclear how this behaves with different permissions, Git reftable storage, or filesystems without hard links.
+- Hook-only capture can miss a content rewrite that preserves size and relevant timestamps. The launch and watch loops request a content recheck every tenth eligible timer tick. Manual and hook-only captures lack that scheduled recheck. File timestamps, later changes to the temporary index, or fallback behavior can still prevent a fresh content read. Verify important stored files directly.
 - Real-agent hook coverage outside the repository root remains unresolved. Do not assume sessions in subfolders or nested repositories load the intended guards.
-- Recovery may say complete while reporting tracked files excluded by secret filename patterns. Reporting interactions with capture gaps still need review.
+- Excluded tracked files can be missing from a complete report. The list is capped at 5,000 entries and depends on which snapshot recovery selects. A gap or older snapshot can omit exclusions. Check what was actually stored.
 - Recovery can restore a malformed policy without highlighting that restoration. Review the restored `.pecia/policy.json` before continuing; a later snapshot or diagnostic may flag it.
-- A `git stash pop` failure after `git stash --all` during a launched session was observed on the preceding candidate and has not been established as resolved here.
+- Runtime files recreated during a session may collide with files saved by `git stash --all`. The ordinary pop sequence remains unconfirmed here. Keep the stash and preserve current work before resolving a conflict.
 
 ## What may not be captured
 
@@ -51,7 +60,7 @@ Stop concurrent writers before recovery. A narrow race remains between the final
 
 A change only to a tracked file's executable bit is not restored. Set the mode deliberately after inspecting recovery. Old inspection records that did not preserve executable-mode information cannot prove an inspection unchanged and can require explicit discard permission.
 
-`recover inspect latest` can omit a file whose newer version is withheld, even when its committed version would be useful to inspect. Git filters run during inspection. A nondeterministic smudge filter can make an untouched inspection appear changed, so close may retain it. Never treat a cleanup refusal as permission to discard work you have not checked.
+`recover inspect latest` can omit a file whose newer version is withheld, even when its committed version would be useful to inspect. Git filters run during inspection. A nondeterministic smudge filter or a generated designation record can make an untouched inspection appear changed, so close may retain it. Never treat a cleanup refusal as permission to discard work you have not checked.
 
 Case-only names depend on Git's `core.ignorecase` setting. A misleading setting can merge distinct names; ambiguous surviving spellings are treated as unreadable. Unicode-normalization differences are not matched, and macOS is untested. An inspection tree containing both spellings can treat a change between them as unchanged while still checking bytes.
 
@@ -63,9 +72,9 @@ The recorded integrations are version-specific. Some agent hook failures fail op
 
 Worktree hook discovery has layout-dependent behavior. In recorded Codex cases, a linked worktree needed its own configuration directory while using hooks from the main tree. Checks of the main tree are incomplete for separate Git directories, symlinked Git directories, submodules and bare layouts. A new worktree created directly with Git may have no usable hooks. Coverage for nested or subfolder starts is still unresolved.
 
-`git clean -fdx` removes ignored hook files, and `git stash --all` can move them into a stash. Diagnostics and a running launcher can warn, but another directly started session may load no guard while they are absent. A later launch can reinstall recorded root hook files unless a stash holds them; it cannot restore arbitrary user settings that were deleted. The stash interaction noted above remains under review.
+`git clean -fdx` removes ignored hook files, and `git stash --all` can move them into a stash. Diagnostics and a running launcher can warn, but another directly started session may load no guard while they are absent. Source inspection shows two reasons for caution. A competing launch can attempt to reinstall root hooks, update the shared runner, or change its hook record before acquiring the lease. A reused worktree can reach an earlier write. A failed stash inquiry can miss some or all holders, allowing a rewrite. Finish active sessions and inspect stashes first. Recreating hook files cannot reconstruct arbitrary user settings.
 
-A manual claim admits all sessions using that agent name in the worktree. A misspelled or differently capitalized agent name can block everyone until release or expiry. Very large claim durations may lack a readable end time. When process ancestry cannot be read, possession of a lease ID can be sufficient; copying it can bypass process binding. Process-ID reuse and foreign-host heartbeat assumptions can also affect stale-lease decisions.
+A claim can say other agents are blocked even if hooks are missing or invalid. A manual claim admits all sessions using that agent name in the worktree. A misspelled or differently capitalized agent name can block everyone until release or expiry. Very large claim durations may lack a readable end time. When process ancestry cannot be read, possession of a lease ID can be sufficient; copying it can bypass process binding. Process-ID reuse and foreign-host heartbeat assumptions can also affect stale-lease decisions.
 
 Shell commands are judged by the session's folder, not by every path they might write. They can reach another worktree. File-tool checks have their own parsing boundaries; an indented patch header is an unconfirmed concern whose effect depends on what the agent accepts. Reused worktree names and recycled filesystem identities can make an old live claim apply to a new tree.
 
@@ -99,4 +108,4 @@ Git for Windows can refuse long inspection paths with `$GIT_DIR too big`; keep e
 
 Proxy behavior belongs partly to the installed agents; a Windows system proxy is not necessarily honored by them. Diagnostics can expose local configuration and paths. The optional Codex developer tool inherits Git configuration and does not enforce network isolation; read its own README rather than treating a local model endpoint as confinement.
 
-`check` is a mechanical consistency check. It cannot decide whether the next step is sound, whether a result is true or whether cited evidence proves a claim. Consult the [validation status](../ACCEPTANCE.md) for the limits of the recorded evidence.
+`check` is a mechanical consistency check. It cannot decide whether the next step is sound, whether a result is true, or whether cited evidence proves a claim. Consult the [validation status](../ACCEPTANCE.md) for the limits of the recorded evidence.

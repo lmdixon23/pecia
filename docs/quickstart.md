@@ -1,70 +1,68 @@
-# Try Pecia in a disposable repository
+# Recover an interrupted evaluation in 90 seconds
 
-This example captures a small text file without installing hooks, starting an AI agent, resetting Git or deleting work. It changes only a new demo repository. The commands were checked against the source but were not executed during preview preparation.
+You can follow the example here without running anything. The [six rows in the case study](case-study.md#one-score-two-mistakes) and the [recorded output](#expected-output) give you everything you need to compare the two results.
 
-First read the [preview status](../README.md) and [limitations](limitations.md). Extract the preview and open a terminal in its top-level folder, the one containing `pecia.py`. Choose a short path on Windows.
+## Run the example
 
-The example creates `../pecia-demo` beside the extracted preview. **That directory must not already exist.** If it does, choose a different new name throughout. Git must already have the commit identity you intend to use configured; do not put someone else's identity into your configuration to follow this example.
-
-## Linux or another POSIX shell
+Use the current [main branch](https://github.com/lmdixon23/pecia/tree/main). The November prerelease predates this demo. You'll need Python 3.10 or later and Git 2.27 or later on your PATH. To get the source, use the following commands, or select **Code → Download ZIP** on GitHub and extract the archive.
 
 ```sh
-mkdir ../pecia-demo
-git -C ../pecia-demo init
-printf 'first draft\n' > ../pecia-demo/notes.txt
-git -C ../pecia-demo add notes.txt
-git -C ../pecia-demo commit -m "Add demo notes"
-python3 pecia.py --repo ../pecia-demo init
+git clone https://github.com/lmdixon23/pecia.git
+cd pecia
 ```
 
-Read the proposed changes. To install the task-state files in the demo, then capture an edit:
+Open a terminal in the folder that contains `pecia.py` and `examples/`. Run the command for your platform once.
+
+**Windows**
+
+```powershell
+python examples/interrupted_evaluation.py
+```
+
+**macOS and Linux**
 
 ```sh
-python3 pecia.py --repo ../pecia-demo init --apply
-printf 'second draft\n' > ../pecia-demo/notes.txt
-python3 pecia.py --repo ../pecia-demo snapshot --reason demo
-python3 pecia.py --repo ../pecia-demo snapshots
+python3 examples/interrupted_evaluation.py
 ```
 
-## Windows PowerShell
-
-```powershell
-New-Item -ItemType Directory ../pecia-demo
-git -C ../pecia-demo init
-Set-Content -LiteralPath ../pecia-demo/notes.txt -Value 'first draft'
-git -C ../pecia-demo add notes.txt
-git -C ../pecia-demo commit -m "Add demo notes"
-python pecia.py --repo ../pecia-demo init
-```
-
-Read the proposed changes, then:
-
-```powershell
-python pecia.py --repo ../pecia-demo init --apply
-Set-Content -LiteralPath ../pecia-demo/notes.txt -Value 'second draft'
-python pecia.py --repo ../pecia-demo snapshot --reason demo
-python pecia.py --repo ../pecia-demo snapshots
-```
+The script creates two temporary Git repositories, uses a fictional author for its commits, and checks that it installed the same copy of Pecia in each one. It removes the repositories when it exits. It needs no AI account or agent hooks. The 90 seconds in the title is a guide to reading the results. Execution time varies, and each command the script starts has a 60-second timeout.
 
 ## What to look for
 
-The snapshot command should report its capture and any files it could not cover. The snapshot list identifies the captured versions. Read the full output: a snapshot that exists may still have exclusions or gaps. Keep your independent copy of anything valuable.
+1. **Start with the two mistakes.** The classifier predicts positive for scores at or above the threshold. Lowering the threshold from 7 to 4 catches a positive on row 3 and creates a false alarm on row 4. Both versions score 5/6.
+2. **Read the plan.** The script removes three files it created and simulates someone editing `notes.md`. It requests the source, metrics, and note. The dry run must leave all four paths as they are.
+3. **Compare the files.** The `Restored` line names the source and metrics. The `Preserved` line tells you that the newer note survived. Compare the two long hashes to check the metrics. A separate request brings back the task file with the research question still open.
+4. **Check what stayed missing.** In the second repository, a policy error prevented the latest result from being saved. The demo already recovered the older result once and checked its contents, but that file belongs to the previous threshold. Pecia should identify the gap and leave the file missing. You can then rerun the evaluation with verified inputs.
 
-Open `../pecia-demo/.pecia/STATE.md` in your editor. Fill in GOAL, SCOPE, NEXT and VERIFY before committing the generated task state. The parenthesized example obligation is a placeholder; replace it with work you actually need to track. Then use `check` to compare that state with Git. The [guide](guide.md#task-state) explains what the check can establish.
+## Expected output
 
-You can examine a plan without applying it:
-
-```sh
-python3 pecia.py --repo ../pecia-demo recover plan latest
-python3 pecia.py --repo ../pecia-demo recover apply latest --dry-run
+```text
+Two thresholds, one holdout. Both score 5/6, on different mistakes.
+Plan       .pecia/STATE.md, results/metrics.json, score.py missing
+Restored   results/metrics.json, score.py
+Preserved  notes.md (newer edit)
+Captured   4eb6c0559296a064204144f6d177487c0619a000724d16e7efe00ff3ed9daec3
+Read back  4eb6c0559296a064204144f6d177487c0619a000724d16e7efe00ff3ed9daec3
+Handoff    OBL-2 remains open. Explain which predictions changed.
+Second run INCOMPLETE. Latest result never stored. Older copy withheld.
+PASS       Both recovery outcomes matched the assertions.
 ```
 
-Use `python` in PowerShell. With the captured edit still present, there may be nothing to restore. That is expected and is not a recovery guarantee. The [recovery guide](guide.md#recovery) explains how to inspect an explicitly selected snapshot before choosing what to restore.
+A successful run ends with `PASS` and exit status 0. The script prints the summary after checking both outcomes and cleaning up the temporary repositories. Inside the second experiment, the snapshot, plan, and apply commands each return 1 to signal that something needs attention. The script checks which file they name and whether it exists afterward. A crash, a wrong hash, an unexpected status, or a stale result on disk causes the demo to fail.
 
-## What this example creates
+For a machine-readable result, add `--json` to the command you used above. This starts a new run. Compare it with the [recorded Windows run](demo-result.json). The `recovery.captured` and `recovery.restored` hashes should match. The `incomplete_capture.available_older` hash should be different. [See how to interpret the other fields](../ACCEPTANCE.md#read-the-evidence).
 
-The demo receives `.pecia/` task files, a local runtime area and a copy of the program. AGENTS.md and CLAUDE.md are created only if absent. Git stores snapshot refs, supporting objects, repository identifiers and capture metadata; initialization can seed an empty HEAD reflog. The program updates local Git exclusions for its private runtime files.
+## Commands behind the first recovery
 
-No agent hooks are installed by these commands, and no AI account is needed. Keep the demo out of any public upload. Its generated snapshot metadata can contain local paths and a hostname. Do not upload its `.git` directory, use a mirror push, or share a Git bundle made from it.
+The script runs these steps for you in the first temporary repository, using Python isolation flags. They are shown here so you can follow the sequence. The temporary paths disappear when the script finishes.
 
-For optional agent integration, read the [guide](guide.md#optional-agent-integration) first. You do not need that integration to inspect the source or try manual snapshots.
+```sh
+python3 .pecia/bin/pecia.py snapshot --reason comparison --force --json
+# The demo now simulates loss and writes a newer note.
+python3 .pecia/bin/pecia.py recover plan latest --json
+python3 .pecia/bin/pecia.py recover apply latest --paths results/metrics.json score.py notes.md --dry-run --json
+python3 .pecia/bin/pecia.py recover apply latest --paths results/metrics.json score.py notes.md --json
+python3 .pecia/bin/pecia.py recover apply latest --paths .pecia/STATE.md --json
+```
+
+Read [the case study](case-study.md) to see why the two errors might lead to different research decisions. If the demo stops, see [troubleshooting](troubleshooting.md). [Return to Pecia](../README.md).
